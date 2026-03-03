@@ -1,38 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api, getErrorMessage } from "@/lib/api";
 import { setToken } from "@/lib/auth";
 
-export default function RegisterPage() {
+function RegisterInner() {
   const router = useRouter();
   const sp = useSearchParams();
-
   const next = sp.get("next") || "/dashboard";
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [name, setName] = useState("Test User");
+  const [email, setEmail] = useState("user@example.com");
+  const [password, setPassword] = useState("user12345");
+
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const loginHref = `/login?next=${encodeURIComponent(next)}`;
-
   return (
-    <div className="mx-auto max-w-md rounded-3xl border bg-white p-6 shadow-sm">
-      <h2 className="text-xl font-semibold">Create account</h2>
-      <p className="mt-1 text-sm text-neutral-600">Create your account to start uploading files.</p>
+    <div className="mx-auto max-w-md rounded-2xl border bg-white p-6 shadow-sm">
+      <h2 className="text-xl font-semibold">Register</h2>
 
-      <div className="mt-5 space-y-4">
+      <div className="mt-4 space-y-3">
         <div>
           <label className="text-sm text-neutral-600">Name</label>
           <input
-            className="mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-neutral-200"
+            className="mt-1 w-full rounded-lg border px-3 py-2"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Your name"
             autoComplete="name"
           />
         </div>
@@ -40,10 +36,9 @@ export default function RegisterPage() {
         <div>
           <label className="text-sm text-neutral-600">Email</label>
           <input
-            className="mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-neutral-200"
+            className="mt-1 w-full rounded-lg border px-3 py-2"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
             autoComplete="email"
           />
         </div>
@@ -51,23 +46,18 @@ export default function RegisterPage() {
         <div>
           <label className="text-sm text-neutral-600">Password</label>
           <input
-            className="mt-1 w-full rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-neutral-200"
+            className="mt-1 w-full rounded-lg border px-3 py-2"
+            type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            type="password"
-            placeholder="Create a password"
             autoComplete="new-password"
           />
         </div>
 
-        {err ? (
-          <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            {err}
-          </p>
-        ) : null}
+        {err ? <p className="text-sm text-red-600">{err}</p> : null}
 
         <button
-          className="w-full rounded-xl bg-neutral-900 px-4 py-2.5 text-white shadow-sm transition hover:bg-neutral-800 disabled:opacity-50"
+          className="w-full rounded-lg bg-black px-4 py-2 text-white disabled:opacity-50"
           disabled={loading}
           onClick={async () => {
             setErr(null);
@@ -86,13 +76,24 @@ export default function RegisterPage() {
           {loading ? "Creating..." : "Register"}
         </button>
 
-        <div className="text-center text-sm text-neutral-600">
+        <div className="pt-1 text-center text-sm text-neutral-600">
           Already have an account?{" "}
-          <Link href={loginHref} className="font-semibold text-neutral-900 hover:underline">
+          <Link
+            className="font-semibold text-black hover:underline"
+            href={`/login?next=${encodeURIComponent(next)}`}
+          >
             Login
           </Link>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-md rounded-2xl border bg-white p-6 shadow-sm">Loading...</div>}>
+      <RegisterInner />
+    </Suspense>
   );
 }

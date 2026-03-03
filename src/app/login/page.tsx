@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api, getErrorMessage } from "@/lib/api";
 import { setToken } from "@/lib/auth";
 
-export default function LoginPage() {
+function LoginInner() {
   const router = useRouter();
   const sp = useSearchParams();
-
   const next = sp.get("next") || "/dashboard";
 
+  // default values like before
   const [email, setEmail] = useState("user@example.com");
   const [password, setPassword] = useState("user12345");
 
@@ -29,6 +29,7 @@ export default function LoginPage() {
             className="mt-1 w-full rounded-lg border px-3 py-2"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
           />
         </div>
 
@@ -39,6 +40,7 @@ export default function LoginPage() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
           />
         </div>
 
@@ -75,5 +77,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-md rounded-2xl border bg-white p-6 shadow-sm">Loading...</div>}>
+      <LoginInner />
+    </Suspense>
   );
 }
